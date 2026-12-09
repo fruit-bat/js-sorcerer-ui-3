@@ -26,7 +26,7 @@
         >
         <div class="floppy-drive-leds">
           <led-indicator
-            :on="driveActive"
+            :on="driveActive && ledLit"
             color="green"
           />
           <led-indicator
@@ -81,6 +81,7 @@
 <script>
 import { markRaw } from 'vue';
 import emulator from '@/assets/emulator';
+import { registerDevice } from '@/assets/devices';
 import { baseName, download, fetchBinary, readFile } from '@/assets/files';
 import { ExidyArrayDisk, DISK_SIZE_BYTES } from 'js-sorcerer';
 import DropZone from './DropZone.vue';
@@ -106,6 +107,8 @@ export default {
     diskName: '',
     driveActive: false,
     driveWriting: false,
+    // Flickers off and on while the drive is reading
+    ledLit: true,
   }),
   computed: {
     driveLetter() {
@@ -116,18 +119,44 @@ export default {
     },
   },
   mounted() {
+    this.unregister = registerDevice({
+      kind: 'disk',
+      order: this.unit,
+      isFree: () => this.diskNotPresent && !this.driveActive,
+      loadUrl: url => this.urlForUpload(url),
+    });
     this.withDrive(drive => {
-      drive.motorListener = active => { this.driveActive = active; };
+      drive.motorListener = active => {
+        this.driveActive = active;
+        if (active) this.startFlicker(drive);
+        else this.stopFlicker();
+      };
       drive.writeListener = writing => { this.driveWriting = writing; };
     });
   },
   beforeUnmount() {
+    this.stopFlicker();
+    this.unregister();
     this.withDrive(drive => {
       drive.motorListener = null;
       drive.writeListener = null;
     });
   },
   methods: {
+    startFlicker(drive) {
+      if (this.flickerTimer) return;
+      let lastCount = drive.readCount;
+      this.flickerTimer = setInterval(() => {
+        const reading = drive.readCount !== lastCount;
+        lastCount = drive.readCount;
+        this.ledLit = reading ? Math.random() < 0.6 : true;
+      }, 60);
+    },
+    stopFlicker() {
+      clearInterval(this.flickerTimer);
+      this.flickerTimer = null;
+      this.ledLit = true;
+    },
     withDrive(f) {
       return emulator.getDiskSystem().then(ds => f(ds.getDiskDrive(this.unit)));
     },
@@ -176,6 +205,8 @@ export default {
 
 <style>
 .floppy-disk-drive {
+  width: fit-content;
+  margin: 0 auto;
   padding-left: 10px;
   padding-right: 10px;
   border-radius: 3px;

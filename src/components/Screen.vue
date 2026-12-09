@@ -1,15 +1,23 @@
 <template>
   <equipment>
-    <div
-      ref="screen"
-      class="exidy-screen-container"
-      tabindex="0"
-      title="Click to type on the Sorcerer. Drop a .snp snapshot here to load it."
-      :style="{ width: (scale * 512) + 'px', height: (scale * 480) + 'px' }"
-      @keydown="keydownHandler"
-      @keyup="keyupHandler"
-      @blur="blurHandler"
-    />
+    <div class="exidy-screen-frame">
+      <div
+        ref="screen"
+        class="exidy-screen-container"
+        tabindex="0"
+        :style="{ width: width + 'px', height: height + 'px' }"
+        @keydown="keydownHandler"
+        @keyup="keyupHandler"
+        @focus="focused = true"
+        @blur="blurHandler"
+      />
+      <div
+        v-if="!focused"
+        class="exidy-screen-hint"
+      >
+        Click the screen to type &middot; drop a .snp snapshot here to load it
+      </div>
+    </div>
     <template #options>
       <toggle
         v-model="govern"
@@ -36,6 +44,15 @@
       </v-btn>
     </template>
     <template #actions>
+      <v-btn
+        icon
+        variant="text"
+        size="small"
+        :title="large ? 'Smaller screen' : 'Larger screen'"
+        @click="large = !large"
+      >
+        <v-icon>{{ large ? 'mdi-magnify-minus-outline' : 'mdi-magnify-plus-outline' }}</v-icon>
+      </v-btn>
       <v-btn
         icon
         variant="text"
@@ -83,19 +100,20 @@ export default {
     Toggle,
     UploadFileBtn,
   },
-  props: {
-    scale: {
-      type: Number,
-      default: 1,
-    },
-  },
   data: () => ({
+    width: 512,
+    height: 480,
+    large: false,
+    focused: false,
     govern: true,
     speed: 1,
     running: true,
     sound: false,
   }),
   watch: {
+    large() {
+      this.updateSize();
+    },
     govern() {
       emulator.govern(this.govern);
     },
@@ -106,8 +124,26 @@ export default {
   },
   mounted() {
     this.$refs.screen.appendChild(emulator.getCanvas());
+    this.updateSize();
+    // Page zoom and moving between monitors change the device pixel ratio
+    window.addEventListener('resize', this.updateSize);
+  },
+  beforeUnmount() {
+    window.removeEventListener('resize', this.updateSize);
   },
   methods: {
+    updateSize() {
+      // The Sorcerer screen is 512 x 240 pixels, shown with each line doubled.
+      // Use a whole number of device pixels per Sorcerer pixel: anything else
+      // drops or smears pixel columns and makes the characters hard to read.
+      const dpr = window.devicePixelRatio || 1;
+      const preferred = this.large ? 1024 : 512;
+      const available = Math.max(256, window.innerWidth - 48);
+      let k = Math.max(1, Math.round(dpr * preferred / 512));
+      while (k > 1 && k * 512 / dpr > available) --k;
+      this.width = k * 512 / dpr;
+      this.height = this.width * 480 / 512;
+    },
     keydownHandler(event) {
       if (emulator.getBrowserKeyboard().keyDown(event)) {
         event.stopPropagation();
@@ -121,6 +157,7 @@ export default {
       }
     },
     blurHandler() {
+      this.focused = false;
       // Keys released while the screen did not have focus would otherwise stick
       emulator.getBrowserKeyboard().releaseAll();
     },
@@ -153,6 +190,22 @@ export default {
 </script>
 
 <style>
+.exidy-screen-frame {
+  position: relative;
+}
+.exidy-screen-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #ccc;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .exidy-screen-container {
   background-color: #000;
   border: 5px solid #000;
@@ -160,7 +213,7 @@ export default {
   box-sizing: content-box;
 }
 .exidy-screen-container:focus {
-  outline: 2px solid #69f0ae;
+  outline: 2px solid #9e3d2b;
 }
 .exidy-screen-container canvas {
   image-rendering: pixelated;

@@ -106,7 +106,8 @@ export default {
 <style scoped>
 .dropzone {
   padding: 7px;
-  display: inline-flex;
+  display: flex;
+  justify-content: center;
   position: relative;
 }
 .dropzone .dropzone-default {

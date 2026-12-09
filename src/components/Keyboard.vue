@@ -1,6 +1,6 @@
 
 <template>
-  <equipment>
+  <equipment color="#d0cfba">
     <div
       class="keyboard-focus"
       tabindex="0"
@@ -8,7 +8,7 @@
       @keydown="keydownHandler"
       @blur="blurHandler"
     >
-    <div class="d-flex pa-2" style="background-color:#d0cfba">
+    <div class="d-flex pa-2">
       <div class="d-flex flex-column">
         <div class="d-flex" style="margin-left:16px">
           <div class="d-flex exidy-key-row">
@@ -302,6 +302,6 @@ export default {
   flex: none !important;
 }
 .keyboard-focus:focus {
-  outline: 2px solid #69f0ae;
+  outline: 2px solid #9e3d2b;
 }
 </style>

@@ -38,6 +38,7 @@
 <script>
 import { markRaw } from 'vue';
 import emulator from '@/assets/emulator';
+import { registerDevice } from '@/assets/devices';
 import { baseName, download, fetchBinary, readFile } from '@/assets/files';
 import Rom from './Rom.vue';
 import DropZone from './DropZone.vue';
@@ -61,6 +62,17 @@ export default {
     romNotPresent() {
       return this.rom === null;
     },
+  },
+  mounted() {
+    this.unregister = registerDevice({
+      kind: 'rom',
+      order: 0,
+      isFree: () => true,
+      loadUrl: url => this.urlForUpload(url),
+    });
+  },
+  beforeUnmount() {
+    this.unregister();
   },
   methods: {
     downloadRom() {

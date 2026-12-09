@@ -7,7 +7,10 @@
       <v-card-text class="pa-0">
         <slot />
       </v-card-text>
-      <v-card-actions class="pa-0 pr-1 equipment-actions">
+      <v-card-actions
+        v-if="$slots.options || $slots.actions"
+        class="pa-0 pr-1 equipment-actions"
+      >
         <slot name="options" />
         <v-spacer />
         <slot name="actions" />
@@ -20,7 +23,7 @@
 export default {
   props: {
     color: {
-      default: '#eee',
+      default: "#999",
       type: String,
     },
   },

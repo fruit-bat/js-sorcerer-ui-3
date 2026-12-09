@@ -36,7 +36,7 @@ export default {
 
 <style>
 .media-item {
-  cursor: grab;
+  cursor: pointer;
   position: relative;
 }
 .tape-label {

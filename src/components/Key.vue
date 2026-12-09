@@ -1,13 +1,13 @@
 <template>
   <div
     class="exidy-key"
-    :style="{ backgroundColor: active ? 'green' : color }"
+    :class="{ 'exidy-key--dark': dark, 'exidy-key--active': active }"
     @pointerdown.prevent="pressHandler(true, $event)"
     @pointerup="pressHandler(false, $event)"
     @pointerleave="pressHandler(false, $event)"
     @pointercancel="pressHandler(false, $event)"
   >
-    <div :style="{ width: 32 * width + 'px', color: 'white', height: '32px' }">
+    <div :style="{ width: 32 * width + 'px', height: '32px' }">
       <slot name="content">
         <div
           class="exidy-key-half"
@@ -69,9 +69,6 @@ export default {
     active() {
       return this.pressed || this.keystate[this.keyId];
     },
-    color() {
-      return this.dark ? '#413a41' : '#cdc294';
-    },
   },
   watch: {
     pressed() {
@@ -93,7 +90,7 @@ export default {
 
 <style>
 .exidy-key {
-  color: white;
+  color: #2b2618;
   font-weight: 500;
   background-color: #cdc294;
   border-radius: 10px;
@@ -107,6 +104,14 @@ export default {
   font-size: 14px;
   line-height: 14px;
   cursor: pointer;
+}
+.exidy-key--dark {
+  color: #f2efe4;
+  background-color: #413a41;
+}
+.exidy-key--active {
+  color: white;
+  background-color: #2e7d32;
 }
 .exidy-key-half {
   padding-top: 1px;

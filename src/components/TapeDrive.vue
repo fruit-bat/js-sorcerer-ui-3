@@ -19,30 +19,11 @@
       @file-for-upload="fileForUpload"
       @url-for-upload="urlForUpload"
     >
-      <div class="tape-deck">
-        <img
-          v-if="tapeNotPresent"
-          src="../assets/casette-deck-empty.svg"
-          width="160"
-          height="100"
-          draggable="false"
-          alt="Empty tape deck"
-        >
-        <img
-          v-else
-          src="../assets/casette-deck-loaded.svg"
-          width="160"
-          height="100"
-          draggable="false"
-          alt="Loaded tape deck"
-        >
-        <div
-          v-if="!tapeNotPresent"
-          class="tape-name"
-        >
-          {{ tapeName }}
-        </div>
-      </div>
+      <tape-deck-art
+        :loaded="!tapeNotPresent"
+        :playing="playing"
+        :label="tapeName"
+      />
     </drop-zone>
 
     <template #actions>
@@ -91,9 +72,11 @@
 <script>
 import { markRaw } from 'vue';
 import emulator from '@/assets/emulator';
+import { registerDevice } from '@/assets/devices';
 import { baseName, download, fetchBinary, readFile } from '@/assets/files';
 import { ExidyArrayTape } from 'js-sorcerer';
 import DropZone from './DropZone.vue';
+import TapeDeckArt from './TapeDeckArt.vue';
 import LedIndicator from './LedIndicator.vue';
 import Equipment from './Equipment.vue';
 import UploadFileBtn from './UploadFileBtn.vue';
@@ -101,6 +84,7 @@ import UploadFileBtn from './UploadFileBtn.vue';
 export default {
   components: {
     DropZone,
+    TapeDeckArt,
     LedIndicator,
     Equipment,
     UploadFileBtn,
@@ -123,12 +107,19 @@ export default {
     },
   },
   mounted() {
+    this.unregister = registerDevice({
+      kind: 'tape',
+      order: this.unit,
+      isFree: () => this.tapeNotPresent && !this.playing,
+      loadUrl: url => this.urlForUpload(url),
+    });
     this.withUnit(tapeUnit => {
       tapeUnit.motorListener = playing => { this.playing = playing; };
       tapeUnit.recordListener = recording => { this.recording = recording; };
     });
   },
   beforeUnmount() {
+    this.unregister();
     this.withUnit(tapeUnit => {
       tapeUnit.motorListener = null;
       tapeUnit.recordListener = null;
@@ -187,18 +178,5 @@ export default {
   padding: 0 5px;
   border-radius: 3px;
   line-height: 18px;
-}
-.tape-deck {
-  position: relative;
-}
-.tape-name {
-  position: absolute;
-  top: 6px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  color: black;
-  font-size: 11px;
-  pointer-events: none;
 }
 </style>
