@@ -1,59 +1,55 @@
 <template>
   <div
-    :style="{ opacity, cursor: 'pointer', position: 'relative', height: '84px' }"
+    class="media-item"
+    :style="{ opacity: disabled ? 0.15 : 1.0 }"
   >
     <div
+      v-if="label"
       class="tape-label"
-    >{{label}}</div>
+    >
+      {{ label }}
+    </div>
     <img
       src="@/assets/tape.svg"
-      width="130px"
-      @click="clicked"
-    />
-
+      width="130"
+      :alt="label"
+      @click="$emit('click', $event)"
+    >
   </div>
 </template>
 
 <script>
-
-  export default {
-    props: {
-      disabled: {
-        default: false,
-        type: Boolean
-      },
-      label: {
-        default: '',
-        type: String
-      }
+export default {
+  props: {
+    disabled: {
+      default: false,
+      type: Boolean,
     },
-    computed: {
-      opacity: function() {
-        return this.disabled ? 0.15 : 1.0;
-      }
+    label: {
+      default: '',
+      type: String,
     },
-    mounted() {
-    },
-    data: () => ({
-    }),
-    methods:{
-      clicked(evt) {
-        this.$emit('click', evt);
-      }
-    }
-  }
+  },
+  emits: ['click'],
+};
 </script>
+
 <style>
+.media-item {
+  cursor: grab;
+  position: relative;
+}
 .tape-label {
-    color: black;
-    position: absolute;
-    top: 13px;
-    font-size: 11px;
-    left: 15px;
-    width: 109px;
-    height: 15px;
-    background-color: #cca;
-    padding: 0px 5px 0px 5px;
-    border-radius: 3px;
+  color: black;
+  position: absolute;
+  top: 13px;
+  font-size: 11px;
+  left: 15px;
+  width: 109px;
+  height: 15px;
+  line-height: 15px;
+  background-color: #cca;
+  padding: 0 5px;
+  border-radius: 3px;
 }
 </style>

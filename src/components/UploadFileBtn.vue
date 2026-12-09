@@ -1,75 +1,60 @@
 <template>
   <div class="addfile">
-    <input type="file" @change="onFileChange"/>
-    <v-tooltip
-      top
+    <input
+      ref="input"
+      type="file"
+      :accept="accept"
+      @change="onFileChange"
     >
-      <template v-slot:activator="{ on }">
-        <span v-on="on">
-          <v-btn
-            class="ma-0"
-            icon
-            text
-            @click="onClick"
-            :disabled="disabled"
-          >
-            <v-icon color="secondary">add</v-icon>
-          </v-btn>
-        </span>
-      </template>
-      <span>{{label}}</span>
-    </v-tooltip>
+    <v-btn
+      icon="mdi-upload"
+      variant="text"
+      size="small"
+      :title="label"
+      :disabled="disabled"
+      @click="onClick"
+    />
   </div>
 </template>
 
 <script>
-
 export default {
-  props :  {
+  props: {
     disabled: {
       default: false,
-      type: Boolean
+      type: Boolean,
     },
     label: {
-      default: 'Upload',
-      type: String
-    }
+      default: 'Load from file',
+      type: String,
+    },
+    accept: {
+      default: undefined,
+      type: String,
+    },
   },
+  emits: ['input'],
   methods: {
-
     onFileChange(e) {
-      if (this.isEnabled()) {
-        this.handleFiles(e.target.files);
+      if (!this.disabled) {
+        for (const file of e.target.files) {
+          this.$emit('input', file);
+        }
       }
+      // Allow the same file to be chosen again
+      e.target.value = '';
     },
-
-    isEnabled() {
-      return !this.disabled;
-    },
-
-    onClick(e) {
-      if (this.isEnabled()) {
-        this.$el.querySelector('input').click();
-      }
-    },
-
-    handleFiles(files) {
-      for (let i = 0; i < files.length; i++) {
-        let file = files[i];
-        this.$emit('input', file);
+    onClick() {
+      if (!this.disabled) {
+        this.$refs.input.click();
       }
     },
   },
-  components: {
-  }
 };
-
 </script>
 
 <style scoped>
-
 .addfile input {
   display: none;
 }
-
 </style>

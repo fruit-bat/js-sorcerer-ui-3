@@ -1,19 +1,15 @@
 <template>
-  <div style="width:fit-content">
+  <div class="equipment-wrapper">
     <v-card
       class="pa-1 equipment"
       :color="color"
     >
-      <v-card-text
-        class="pa-0"
-      >
+      <v-card-text class="pa-0">
         <slot />
       </v-card-text>
-      <v-card-actions
-        class="pa-0 pr-1"
-      >
+      <v-card-actions class="pa-0 pr-1 equipment-actions">
         <slot name="options" />
-        <v-spacer></v-spacer>
+        <v-spacer />
         <slot name="actions" />
       </v-card-actions>
     </v-card>
@@ -21,22 +17,26 @@
 </template>
 
 <script>
-
-  export default {
-    props: {
-      color: {
-        default: '#eee',
-        type: String
-      }
-    }
-  }
-
+export default {
+  props: {
+    color: {
+      default: '#eee',
+      type: String,
+    },
+  },
+};
 </script>
-<style>
 
+<style>
+.equipment-wrapper {
+  width: fit-content;
+}
 .equipment {
   border-radius: 10px;
-  width:fit-content;
+  width: fit-content;
 }
-
+.equipment-actions {
+  min-height: 40px;
+  color: #333;
+}
 </style>

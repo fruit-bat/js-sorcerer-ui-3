@@ -1,48 +1,34 @@
 <template>
-  <div>
-  <v-layout wrap>
-      <a
-        href="disks/bootable.dsk"
-        style="width:fit-content;height:fit-content"
-      >
-        <floppy-disk
-          class="pa-1"
-          label="CP/M boot"
-        />
-      </a>
-      <a
-        href="disks/utils.dsk"
-        style="width:fit-content;height:fit-content"
-      >
-        <floppy-disk
-          class="pa-1"
-          label="CP/M utils"
-        />
-      </a>
-      <a
-        href="disks/programs.dsk"
-        style="width:fit-content;height:fit-content"
-      >
-        <floppy-disk
-          class="pa-1"
-          label="programs"
-        />
-      </a>
-  </v-layout>
+  <div class="d-flex flex-wrap">
+    <a
+      v-for="disk in disks"
+      :key="disk.file"
+      :href="`disks/${disk.file}`"
+      class="media-link"
+      :title="`Drag '${disk.label}' onto a disk drive`"
+      @click.prevent
+    >
+      <floppy-disk
+        class="pa-1"
+        :label="disk.label"
+      />
+    </a>
   </div>
 </template>
 
 <script>
-  import FloppyDisk from './FloppyDisk';
+import FloppyDisk from './FloppyDisk.vue';
 
-  export default {
-    props: {
-    },
-    components: {
-      FloppyDisk
-    }
-  }
+export default {
+  components: {
+    FloppyDisk,
+  },
+  data: () => ({
+    disks: [
+      { file: 'bootable.dsk', label: 'CP/M boot' },
+      { file: 'utils.dsk', label: 'CP/M utils' },
+      { file: 'programs.dsk', label: 'programs' },
+    ],
+  }),
+};
 </script>
-
-<style>
-</style>

@@ -1,27 +1,26 @@
-
 <template>
   <div
     class="exidy-key"
-    icon
-    @mousedown="pressHandler(true, $event)"
-    @mouseup="pressHandler(false, $event)"
-    @mouseleave="pressHandler(false, $event)"
-    :style="{ backgroundColor: active ? 'green' : color}"
+    :style="{ backgroundColor: active ? 'green' : color }"
+    @pointerdown.prevent="pressHandler(true, $event)"
+    @pointerup="pressHandler(false, $event)"
+    @pointerleave="pressHandler(false, $event)"
+    @pointercancel="pressHandler(false, $event)"
   >
-    <div
-      :style="{ width: 32*width + 'px', color: 'white', height: '32px' }"
-    >
+    <div :style="{ width: 32 * width + 'px', color: 'white', height: '32px' }">
       <slot name="content">
         <div
           class="exidy-key-half"
-          style="paddingTop:2px"
+          style="padding-top: 2px"
         >
-          <slot name="top">{{top}}</slot>
+          <slot name="top">
+            {{ top }}
+          </slot>
         </div>
-        <div
-          class="exidy-key-half"
-        >
-          <slot name="bottom" >{{bottom}}</slot>
+        <div class="exidy-key-half">
+          <slot name="bottom">
+            {{ bottom }}
+          </slot>
         </div>
       </slot>
     </div>
@@ -29,94 +28,88 @@
 </template>
 
 <script>
-
-  export default {
-    props: {
-      width: {
-        type: Number,
-        default: 1.0
-      },
-      keyId: {
-        type: String,
-        default: null
-      },
-      top: {
-        type: String,
-        default: null
-      },
-      bottom: {
-        type: String,
-        default: null
-      },
-      keystate: {
-        type: Object,
-        default: () => { return {}; }
-      },
-      toggle: {
-        type: Boolean,
-        default: false
-      },
-      dark: {
-        type: Boolean,
-        default: null
+export default {
+  props: {
+    width: {
+      type: Number,
+      default: 1.0,
+    },
+    keyId: {
+      type: String,
+      default: null,
+    },
+    top: {
+      type: String,
+      default: null,
+    },
+    bottom: {
+      type: String,
+      default: null,
+    },
+    keystate: {
+      type: Object,
+      default: () => ({}),
+    },
+    // Toggle keys (e.g. SHIFT LOCK) latch on and off with each press.
+    // Any key can be latched by holding Ctrl while clicking it.
+    toggle: {
+      type: Boolean,
+      default: false,
+    },
+    dark: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  emits: ['pressed'],
+  data: () => ({
+    pressed: false,
+  }),
+  computed: {
+    active() {
+      return this.pressed || this.keystate[this.keyId];
+    },
+    color() {
+      return this.dark ? '#413a41' : '#cdc294';
+    },
+  },
+  watch: {
+    pressed() {
+      this.$emit('pressed', { keyId: this.keyId, pressed: this.pressed });
+    },
+  },
+  methods: {
+    pressHandler(down, event) {
+      if (this.toggle || event.ctrlKey) {
+        if (down && event.type === 'pointerdown') this.pressed = !this.pressed;
+      }
+      else {
+        this.pressed = down;
       }
     },
-    computed: {
-      active() {
-        return this.pressed || this.keystate[this.keyId];
-      },
-      color() {
-        return this.dark ? "#413a41" : '#cdc294';
-      }
-    },
-    mounted() {
-    },
-    data: () => ({
-      pressed: false
-    }),
-    watch: {
-      pressed() {
-        this.$emit('pressed', { keyId: this.keyId, pressed: this.pressed });
-      },
-      group() {
-        if (this.toggle && !this.group) {
-          this.pressed = false;
-        }
-      }
-    },
-    methods:{
-      pressHandler(p, event) {
-        if (this.toggle || event.ctrlKey) {
-          if (p) this.pressed = !this.pressed;
-          this.$emit('toggled', this.pressed);
-        }
-        else {
-          this.pressed = p;
-        }
-      }
-    },
-    components: {
-    }
-  }
+  },
+};
 </script>
+
 <style>
 .exidy-key {
   color: white;
-  font-weight:500;
-  background-color:#cdc294;
-  border-style: solid;
+  font-weight: 500;
+  background-color: #cdc294;
   border-radius: 10px;
-  text-align:center;
-  height:fit-content;
-  margin:1px;
-  padding:0px;
-  border-width:0px;
+  text-align: center;
+  height: fit-content;
+  margin: 1px;
+  padding: 0;
+  border-width: 0;
   user-select: none;
+  touch-action: none;
   font-size: 14px;
-  line-height:14px;
+  line-height: 14px;
+  cursor: pointer;
 }
 .exidy-key-half {
-  padding-top:1px;
-  height:14px;
+  padding-top: 1px;
+  height: 14px;
 }
 </style>

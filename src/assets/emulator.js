@@ -1,34 +1,32 @@
-import { ExidyFileBinaryAjax, ExidySorcerer, ExidyBrowserKeyboard } from 'js-sorcerer';
+import { ExidyFileBinaryAjax, ExidySorcerer, ExidyBrowserKeyboard, ExidyWebAudio } from 'js-sorcerer';
 
+// ROMs and media are fetched relative to the page (served from public/)
 const exidyFile = new ExidyFileBinaryAjax();
 const exidySorcerer = new ExidySorcerer(exidyFile);
 const exidyBrowserKeyboard = new ExidyBrowserKeyboard(exidySorcerer.keyboard);
-
-//exidySorcerer.loadRomPack('Exidy Standard Basic Ver 1.0 (1978).ROM');
-//exidySorcerer.loadRomPack('Exidy Z80 Development Pac (1979).ROM');
-//exidySorcerer.loadRomPack('Exidy Word Processor Pac (1979).ROM');
+let webAudio = null;
 
 export default {
 
-	getKeyboard() {
-		return exidySorcerer.keyboard;
-	},
+  getKeyboard() {
+    return exidySorcerer.keyboard;
+  },
 
   getBrowserKeyboard() {
     return exidyBrowserKeyboard;
   },
 
-	getCanvas() {
-		return exidySorcerer.screenCanvas;
-	},
+  getCanvas() {
+    return exidySorcerer.screenCanvas;
+  },
 
-	run() {
-		exidySorcerer.run();
-	},
+  run() {
+    exidySorcerer.run();
+  },
 
-	stop() {
-		exidySorcerer.stop();
-	},
+  stop() {
+    exidySorcerer.stop();
+  },
 
   reset() {
     exidySorcerer.reset();
@@ -54,8 +52,31 @@ export default {
     exidySorcerer.ejectRom();
   },
 
+  saveSnapshot() {
+    return exidySorcerer.saveSnpToArray();
+  },
+
+  loadSnapshot(data) {
+    return exidySorcerer.whenReady().then(() => exidySorcerer.loadSnpFromArray(data));
+  },
+
   govern(govern) {
     exidySorcerer.govern = govern;
+  },
+
+  setSpeed(speed) {
+    exidySorcerer.speed = speed;
+  },
+
+  /** Sound must be enabled from a user gesture (e.g. a click). */
+  setSound(on) {
+    if (on) {
+      if (!webAudio) webAudio = new ExidyWebAudio();
+      exidySorcerer.audioOutput = webAudio;
+      return webAudio.resume();
+    }
+    exidySorcerer.audioOutput = null;
+    return Promise.resolve();
   },
 
   getMem(start, length) {
@@ -65,4 +86,4 @@ export default {
   getMemRegions() {
     return exidySorcerer.getMemRegions();
   }
-}
+};

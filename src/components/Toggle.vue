@@ -1,39 +1,29 @@
 <template>
   <v-btn
     icon
-    @click="valueVar = !valueVar"
+    variant="text"
+    size="small"
+    :title="label"
+    @click="$emit('update:modelValue', !modelValue)"
   >
-    <v-icon
-      :style="{ opacity : valueVar ? 1.0 : .25 }"
-    >
-      {{valueVar ? 'toggle_on' : 'toggle_off'}}
+    <v-icon :style="{ opacity: modelValue ? 1.0 : 0.25 }">
+      {{ modelValue ? 'mdi-toggle-switch' : 'mdi-toggle-switch-off-outline' }}
     </v-icon>
   </v-btn>
 </template>
 
 <script>
-
-  export default {
-    props: {
-      value: {
-        default: false,
-        type: Boolean
-      }
+export default {
+  props: {
+    modelValue: {
+      default: false,
+      type: Boolean,
     },
-    data: () => ({
-      valueVar: false
-    }),
-    mounted() {
-      this.valueVar = this.value;
+    label: {
+      default: '',
+      type: String,
     },
-    watch: {
-      value() {
-        this.valueVar = this.value;
-      },
-      valueVar() {
-        this.$emit('input', this.valueVar);
-      }
-    }
-  }
-
+  },
+  emits: ['update:modelValue'],
+};
 </script>

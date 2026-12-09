@@ -1,104 +1,84 @@
 <template>
   <equipment>
-    <a
-      ref='link'
-      style="display: none"
-    />
     <div class="pa-1">
       <div
-        class="pa-1 printer-paper"
         ref="paper"
+        class="pa-1 printer-paper"
       />
     </div>
-
-    <v-btn
-      slot="options"
-      class="ma-0"
-      icon
-      text
-      @click="autoScroll = !autoScroll"
-    >
-      <v-icon
-        :style="{ opacity : autoScroll ? 1.0 : .25 }"
-      >
-        {{autoScroll ? 'toggle_on' : 'toggle_off'}}
-      </v-icon>
-    </v-btn>
-    <v-btn
-      slot="actions"
-      class="ma-0"
-      icon
-      @click="saveText"
-    >
-      <v-icon>save_alt</v-icon>
-    </v-btn>
-    <v-btn
-      slot="actions"
-      class="ma-0"
-      icon
-      text
-      @click="clear"
-    >
-      <v-icon>eject</v-icon>
-    </v-btn>
+    <template #options>
+      <toggle
+        v-model="autoScroll"
+        label="Auto scroll"
+      />
+    </template>
+    <template #actions>
+      <v-btn
+        icon="mdi-download"
+        variant="text"
+        size="small"
+        title="Save printout as text"
+        @click="saveText"
+      />
+      <v-btn
+        icon="mdi-eject"
+        variant="text"
+        size="small"
+        title="Tear off paper"
+        @click="clear"
+      />
+    </template>
   </equipment>
 </template>
+
 <script>
-  import emulator from '@/assets/emulator';
-  import { ExidyElementPrinter } from 'js-sorcerer';
-  import Equipment from './Equipment';
+import emulator from '@/assets/emulator';
+import { download } from '@/assets/files';
+import { ExidyElementPrinter } from 'js-sorcerer';
+import Equipment from './Equipment.vue';
+import Toggle from './Toggle.vue';
 
-  export default {
-    props: {
+export default {
+  components: {
+    Equipment,
+    Toggle,
+  },
+  data: () => ({
+    autoScroll: true,
+  }),
+  watch: {
+    autoScroll() {
+      this.printer.setAutoScroll(this.autoScroll);
     },
-    computed: {
-
+  },
+  mounted() {
+    // Not reactive data: the printer is owned by the emulator
+    this.printer = new ExidyElementPrinter(this.$refs.paper);
+    emulator.attachPrinter(this.printer);
+  },
+  beforeUnmount() {
+    emulator.attachPrinter(null);
+  },
+  methods: {
+    saveText() {
+      download(this.printer.getText(), 'printout.txt');
     },
-    mounted() {
-      this._printer = new ExidyElementPrinter(this.$refs.paper);
-      emulator.attachPrinter(this._printer);
+    clear() {
+      this.printer.clear();
     },
-    beforeDestroy() {
-      emulator.attachPrinter(null);
-    },
-    data: () => ({
-      printer: null,
-      autoScroll: true
-    }),
-    watch: {
-      autoScroll() {
-        console.log(this.autoScroll);
-        this._printer.setAutoScroll(this.autoScroll);
-      }
-    },
-    methods:{
-      saveText() {
-        const text = this._printer.getText();
-        console.log(text);
-        const blob = new Blob([text], {type: "application/binary"});
-        const link = this.$refs.link;
-        link.href = window.URL.createObjectURL(blob);
-        link.download="p.txt";
-        link.click();
-      },
-      clear() {
-        this._printer.clear();
-      }
-    },
-    components: {
-      Equipment
-    }
-  }
+  },
+};
 </script>
-<style>
 
+<style>
 .printer-paper {
   overflow-y: scroll;
   height: 200px;
   width: 850px;
   font-family: monospace;
-  font-size:10px;
+  font-size: 10px;
   text-align: left;
+  color: black;
 }
 .printer-paper .row {
   height: 11px;

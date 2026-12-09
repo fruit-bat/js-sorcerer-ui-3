@@ -1,49 +1,39 @@
 <template>
   <div
-    :style="{ opacity, cursor: 'pointer', position: 'relative' }"
+    class="media-item"
+    :style="{ opacity: disabled ? 0.15 : 1.0 }"
   >
     <div
       v-if="label"
       class="rom-label"
-    >{{label}}</div>
+    >
+      {{ label }}
+    </div>
     <img
       src="@/assets/rom-chip.svg"
-      height="85px"
-      @click="clicked"
-    />
+      height="85"
+      :alt="label"
+      @click="$emit('click', $event)"
+    >
   </div>
 </template>
 
 <script>
-
-  export default {
-    props: {
-      disabled: {
-        default: false,
-        type: Boolean
-      },
-      label: {
-        default: '',
-        type: String
-      }
+export default {
+  props: {
+    disabled: {
+      default: false,
+      type: Boolean,
     },
-    computed: {
-      opacity: function() {
-        return this.disabled ? 0.15 : 1.0;
-      }
+    label: {
+      default: '',
+      type: String,
     },
-    mounted() {
-
-    },
-    data: () => ({
-    }),
-    methods:{
-      clicked(evt) {
-        this.$emit('click', evt);
-      }
-    }
-  }
+  },
+  emits: ['click'],
+};
 </script>
+
 <style>
 .rom-label {
   color: black;
@@ -52,9 +42,9 @@
   font-size: 11px;
   left: 10px;
   width: 115px;
-  background-color:#cca;
-  padding:0px 5px 0px 5px;
-  border-radius:3px;
+  background-color: #cca;
+  padding: 0 5px;
+  border-radius: 3px;
   line-height: 17px;
 }
 </style>

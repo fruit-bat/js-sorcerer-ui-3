@@ -1,76 +1,83 @@
 <template>
   <v-app>
-    <v-navigation-drawer app
+    <v-navigation-drawer
       v-model="drawer"
-      absolute
       temporary
     >
-      <v-list class="pa-1">
+      <v-list>
+        <v-list-item
+          prepend-icon="mdi-cog"
+          title="Settings"
+        />
         <v-list-item>
-          <v-icon>settings</v-icon>
-          <v-list-item-content>
-            <v-list-item-title class="pl-2">Settings</v-list-item-title>
-          </v-list-item-content>
+          <v-switch
+            v-model="centronicsPrinter"
+            label="Centronics printer"
+            color="primary"
+            hide-details
+          />
         </v-list-item>
         <v-list-item>
-          <v-switch v-model="centronicsPrinter" label="Centronics printer" />
+          <v-switch
+            v-model="memoryViewer"
+            label="Memory viewer"
+            color="primary"
+            hide-details
+          />
         </v-list-item>
         <v-list-item>
-          <v-switch v-model="memoryViewer" label="Memory viewer" />
+          <v-switch
+            v-model="virtualKeyboard"
+            label="Virtual keyboard"
+            color="primary"
+            hide-details
+          />
         </v-list-item>
-        <v-list-item>
-          <v-switch v-model="virtualKeyboard" label="Virtual keyboard" />
-        </v-list-item>
-
         <v-divider />
-
       </v-list>
     </v-navigation-drawer>
-    
-    <v-app-bar app>
-      <v-app-bar-nav-icon
-        @click="drawer=!drawer"
-      />
-      <v-toolbar-title class="headline">
+
+    <v-app-bar>
+      <v-app-bar-nav-icon @click="drawer = !drawer" />
+      <v-app-bar-title class="text-headline-small">
         <span>Exidy</span>
-        <span
-          class="pl-2 font-weight-light""
-        >Sorcerer Computer</span>
-      </v-toolbar-title>
-      <v-spacer></v-spacer>
+        <span class="pl-2 font-weight-light">Sorcerer Computer</span>
+      </v-app-bar-title>
     </v-app-bar>
 
-    <v-content
-      style="background-color: darkslategrey;"
-    >
+    <v-main class="sorcerer-main">
       <v-container fluid>
-        <HelloWorld
-          :centronicsPrinter="centronicsPrinter"
-          :memoryViewer="memoryViewer"
+        <sorcerer
+          :centronics-printer="centronicsPrinter"
+          :memory-viewer="memoryViewer"
           :virtual-keyboard="virtualKeyboard"
         />
       </v-container>
-    </v-content>
-
-  
+    </v-main>
   </v-app>
 </template>
 
 <script>
-import HelloWorld from './components/HelloWorld'
+import Sorcerer from './components/Sorcerer.vue';
 
 export default {
   name: 'App',
   components: {
-    HelloWorld
+    Sorcerer,
   },
-  data () {
+  data() {
     return {
       drawer: false,
       centronicsPrinter: false,
       memoryViewer: false,
-      virtualKeyboard: true
-    }
-  }
-}
+      virtualKeyboard: true,
+    };
+  },
+};
 </script>
+
+<style>
+.sorcerer-main {
+  background-color: darkslategrey;
+}
+</style>

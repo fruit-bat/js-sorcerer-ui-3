@@ -1,9 +1,5 @@
 <template>
   <equipment>
-    <a
-      ref='link'
-      style="display: none"
-    />
     <drop-zone
       @file-for-upload="fileForUpload"
       @url-for-upload="urlForUpload"
@@ -13,141 +9,88 @@
         :label="romLabel"
       />
     </drop-zone>
-    <upload-file-btn
-      slot="actions"
-      @input="fileForUpload"
-    />
-    <v-btn
-      slot="actions"
-      class="ma-0"
-      icon
-      text
-      @click="downloadRom"
-      :disabled="romNotPresent"
-    >
-      <v-icon>save_alt</v-icon>
-    </v-btn>
-    <v-btn
-      slot="actions"
-      class="ma-0"
-      icon
-      text
-      @click="eject"
-      :disabled="romNotPresent"
-    >
-      <v-icon>eject</v-icon>
-    </v-btn>
+    <template #actions>
+      <upload-file-btn
+        label="Insert ROM pack from file"
+        accept=".rom,.ROM,.bin"
+        @input="fileForUpload"
+      />
+      <v-btn
+        icon="mdi-download"
+        variant="text"
+        size="small"
+        title="Save ROM pack to file"
+        :disabled="romNotPresent"
+        @click="downloadRom"
+      />
+      <v-btn
+        icon="mdi-eject"
+        variant="text"
+        size="small"
+        title="Eject"
+        :disabled="romNotPresent"
+        @click="eject"
+      />
+    </template>
   </equipment>
 </template>
 
 <script>
-  import emulator from '@/assets/emulator';
-  import Rom from './Rom';
-  import DropZone from './DropZone';
-  import Equipment from './Equipment';
-  import UploadFileBtn from './UploadFileBtn';
+import { markRaw } from 'vue';
+import emulator from '@/assets/emulator';
+import { baseName, download, fetchBinary, readFile } from '@/assets/files';
+import Rom from './Rom.vue';
+import DropZone from './DropZone.vue';
+import Equipment from './Equipment.vue';
+import UploadFileBtn from './UploadFileBtn.vue';
 
-  export default {
-    props: {
+const ROM_PACK_SIZE = 0x2000;
+
+export default {
+  components: {
+    Rom,
+    DropZone,
+    Equipment,
+    UploadFileBtn,
+  },
+  data: () => ({
+    rom: null,
+    romLabel: '',
+  }),
+  computed: {
+    romNotPresent() {
+      return this.rom === null;
     },
-    computed: {
-      romNotPresent() {
-        return this.rom === null;
+  },
+  methods: {
+    downloadRom() {
+      download(this.rom, `${this.romLabel || 'rompack'}.ROM`);
+    },
+    eject() {
+      this.rom = null;
+      this.romLabel = '';
+      emulator.ejectRom();
+    },
+    insertRom(array, name) {
+      if (array.length !== ROM_PACK_SIZE) {
+        console.error(`ROM pack ${name} is ${array.length} bytes, expected ${ROM_PACK_SIZE}`);
+        return;
       }
+      this.rom = markRaw(array);
+      this.romLabel = name;
+      // Like a real Sorcerer, press reset for the monitor to start the ROM pack
+      emulator.insertRom(array);
     },
-    mounted() {
+    fileForUpload(file) {
+      readFile(file)
+        .then(array => this.insertRom(array, baseName(file.name)))
+        .catch(err => console.error(err));
     },
-    data: () => ({
-      rom: null, //TODO probably do not need to hold onto this array,
-      romLabel: null
-    }),
-    methods: {
-      downloadRom() {
-        const blob = new Blob([this.romArray], {type: "application/binary"});
-        const link = this.$refs.link;
-        link.href = window.URL.createObjectURL(blob);
-        link.download="a.rom";
-        link.click();
-      },
-      uploadRom() {
-        if (this.romNotPresent) {
-          this.$el.querySelector('input').click();
-        }
-      },
-      romClicked() {
-        this.uploadDisk();
-      },
-      eject() {
-        this.rom = null;
-        this.romLabel = null;
-        emulator.ejectRom();
-      },
-      insertRom(array, name) {
-        if (array.length === 0x2000) {
-          this.rom = array;
-          this.romLabel = name;
-          emulator.insertRom(array);
-        }
-        else{
-          // TODO
-          console.log('Rom is wrong length: ' + array.length);
-        }
-      },
-      fileForUpload(file) {
-        console.log(file);
-        const reader = new FileReader();
-        reader.onloadend = evt => {
-          if (evt.target.readyState == FileReader.DONE) {
-            const blob = evt.target.result;
-            const array = new Uint8Array(blob);
-            const name = this.urlToName(file.name);
-            this.insertRom(array, name);
-          }
-        };
-        reader.readAsArrayBuffer(file);
-      },
-      checkResponseStatus(response) {
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status} - ${response.statusText}`);
-        }
-        return response;
-      },
-      urlToName(url) {
-        console.log(url);
-        const lastElement = url.substr(url.lastIndexOf('/') + 1);
-        console.log(lastElement);
-        const name = lastElement.replace(/\.[^/.]+$/, "")
-        console.log(name);
-        return name;
-      },
-      urlForUpload(url) {
-        console.log('Load rom from URL ' + url);
-        // TODO limit read length
-        fetch(url)
-          .then(response => {
-            console.log(response);
-            const url = decodeURI(response.url);
-            const name = this.urlToName(url);
-            this.checkResponseStatus(response);
-            response.arrayBuffer().then(buffer => {
-              console.log(buffer);
-              const array = new Uint8Array(buffer);
-              this.insertRom(array, name);
-            });
-          })
-          .catch(err => console.error(err)); // Never forget the final catch!
-      }
+    urlForUpload(url) {
+      fetchBinary(url)
+        .then(array => this.insertRom(array, baseName(url)))
+        .catch(err => console.error(err));
     },
-    components: {
-      Rom,
-      DropZone,
-      Equipment,
-      UploadFileBtn
-    }
-  }
+  },
+};
 </script>
-<style>
-.romcard {
-  border-radius: 10px;
-}
-</style>

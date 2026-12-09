@@ -1,110 +1,116 @@
-
 <template>
   <equipment>
-    <div
-      class="memory-view"
-    >
+    <div class="memory-view">
       <pre
         v-for="row in rows"
-        :class="row & 0x1 === 1 ? 'odd' : 'even'"
-      >{{makeRow(row-1)}}</pre>
+        :key="row"
+        :class="(row & 1) === 1 ? 'odd' : 'even'"
+      >{{ makeRow(row - 1) }}</pre>
     </div>
-    <v-btn
-      slot="actions"
-      class="ma-0"
-      icon
-      text
-      @click="getMem"
-    >
-      <v-icon>refresh</v-icon>
-    </v-btn>
+    <template #options>
+      <v-text-field
+        v-model="startText"
+        class="memory-start"
+        label="Start (hex)"
+        density="compact"
+        variant="outlined"
+        hide-details
+        spellcheck="false"
+        :error="start === null"
+        @keydown.enter="getMem"
+      />
+    </template>
+    <template #actions>
+      <v-btn
+        icon="mdi-refresh"
+        variant="text"
+        size="small"
+        title="Refresh"
+        @click="getMem"
+      />
+    </template>
   </equipment>
 </template>
 
 <script>
-  import emulator from '@/assets/emulator';
-  import Equipment from './Equipment';
+import emulator from '@/assets/emulator';
+import Equipment from './Equipment.vue';
 
-  export default {
-    computed: {
-      rows() {
-        return typeof this.mem === 'undefined' || this.mem === null ? 0 : (this.mem.length + 15) >> 4;
+export default {
+  components: {
+    Equipment,
+  },
+  data: () => ({
+    mem: null,
+    startText: '0100',
+    length: 0x1000,
+  }),
+  computed: {
+    start() {
+      return /^[0-9a-f]{1,4}$/i.test(this.startText.trim()) ? parseInt(this.startText, 16) : null;
+    },
+    rows() {
+      return this.mem === null ? 0 : (this.mem.length + 15) >> 4;
+    },
+  },
+  methods: {
+    getMem() {
+      if (this.start === null) return;
+      // Copy: the emulator keeps changing its memory
+      this.mem = emulator.getMem(this.start, Math.min(this.length, 0x10000 - this.start)).slice();
+      this.memStart = this.start;
+    },
+    hex(num, len) {
+      return num.toString(16).toUpperCase().padStart(len, '0');
+    },
+    hexBlk(offset, len) {
+      let s = '';
+      for (let i = 0; i < len; ++i) {
+        const x = offset + i;
+        s += x < this.mem.length ? this.hex(this.mem[x], 2) : '  ';
       }
+      return s;
     },
-    mounted() {
-    },
-    data: () => ({
-      mem: null,
-      start: 0x01d5,
-      length: 0x1000
-    }),
-    methods:{
-      getMem() {
-        this.mem = emulator.getMem(this.start, this.length);
-      },
-      hex(num, len) {
-        const str = num.toString(16);
-        return "0".repeat(len - str.length) + str;
-      },
-      hexBlk(addr, len) {
-        let s = '';
-        for(let i = 0; i < len; ++i) {
-          const x = addr + i;
-          s += x < this.mem.length ? this.hex(this.mem[addr+i], 2) : '  ';
+    charBlk(offset, len) {
+      let s = '';
+      for (let i = 0; i < len; ++i) {
+        const x = offset + i;
+        if (x < this.mem.length) {
+          const c = this.mem[x];
+          s += c >= 0x20 && c < 0x7f ? String.fromCharCode(c) : '.';
         }
-        return s;
-      },
-      charBlk(addr, len) {
-        let s = '';
-        for(let i = 0; i < len; ++i) {
-          const x = addr + i;
-          if (x < this.mem.length) {
-            const c = this.mem[addr+i];
-            s += c >= 0x20 && c <= 0x7f ? String.fromCharCode(c) : '.';
-          }
-          else {
-            s += ' ';
-          }
+        else {
+          s += ' ';
         }
-        return s;
-      },
-      makeRow(r) {
-        const offset = r << 4;
-        const address = this.start + offset;
-
-        return this.hex(address, 4) + ': '
-          + this.hexBlk(offset + 0x00, 2) + ' '
-          + this.hexBlk(offset + 0x02, 2) + ' '
-          + this.hexBlk(offset + 0x04, 2) + ' '
-          + this.hexBlk(offset + 0x06, 2) + ' '
-          + '  '
-          + this.hexBlk(offset + 0x08, 2) + ' '
-          + this.hexBlk(offset + 0x0a, 2) + ' '
-          + this.hexBlk(offset + 0x0c, 2) + ' '
-          + this.hexBlk(offset + 0x0e, 2) + ' '
-          + ' '
-          + this.charBlk(offset, 16);
       }
+      return s;
     },
-    components: {
-      Equipment
-    }
-  }
+    makeRow(r) {
+      const offset = r << 4;
+      let s = this.hex(this.memStart + offset, 4) + ': ';
+      for (let i = 0; i < 16; i += 2) {
+        s += this.hexBlk(offset + i, 2) + ' ';
+        if (i === 6) s += '  ';
+      }
+      return s + ' ' + this.charBlk(offset, 16);
+    },
+  },
+};
 </script>
+
 <style>
 .memory-view {
   overflow-y: scroll;
   height: 200px;
   width: 500px;
   font-family: monospace;
-  font-size:12px;
+  font-size: 12px;
   text-align: left;
+  color: black;
 }
-
 .memory-view .odd {
   background-color: #f0f0ff;
 }
-
 .memory-view pre {
   display: inline-block;
   overflow: hidden;
@@ -112,5 +118,9 @@
   padding-right: 5px;
   vertical-align: bottom;
   width: 100%;
+}
+.memory-start {
+  width: 120px;
+  margin-left: 8px;
 }
 </style>

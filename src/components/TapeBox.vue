@@ -1,40 +1,35 @@
-
 <template>
-  <div>
-  <v-layout wrap>
-      <a
-        href="tapes/eliza.tape"
-        style="width:fit-content;height:fit-content"
-      >
-        <tape
-          class="pa-1"
-          label="eliza"
-        />
-      </a>
-      <a
-        href="tapes/kadath.tape"
-        style="width:fit-content;height:fit-content"
-      >
-        <tape
-          class="pa-1"
-          label="kadath"
-        />
-      </a>
-  </v-layout>
+  <div class="d-flex flex-wrap">
+    <a
+      v-for="tape in tapes"
+      :key="tape.file"
+      :href="`tapes/${tape.file}`"
+      class="media-link"
+      :title="`Drag '${tape.label}' onto a tape deck`"
+      @click.prevent
+    >
+      <tape
+        class="pa-1"
+        :label="tape.label"
+      />
+    </a>
   </div>
 </template>
 
 <script>
-  import Tape from './Tape';
+import Tape from './Tape.vue';
 
-  export default {
-    props: {
-    },
-    components: {
-      Tape
-    }
-  }
+export default {
+  components: {
+    Tape,
+  },
+  data: () => ({
+    tapes: [
+      { file: 'eliza.tape', label: 'eliza' },
+      { file: 'kadath.tape', label: 'kadath' },
+      { file: 'chomp.tape', label: 'chomp' },
+      { file: 'galx.tape', label: 'galx' },
+    ],
+  }),
+};
 </script>
-
-<style>
-</style>
