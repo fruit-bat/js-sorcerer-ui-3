@@ -83,6 +83,7 @@ import { markRaw } from 'vue';
 import emulator from '@/assets/emulator';
 import { registerDevice } from '@/assets/devices';
 import { baseName, download, fetchBinary, readFile } from '@/assets/files';
+import { blankDisk } from '@/assets/blankDisk';
 import { ExidyArrayDisk, DISK_SIZE_BYTES } from 'js-sorcerer';
 import DropZone from './DropZone.vue';
 import LedIndicator from './LedIndicator.vue';
@@ -177,7 +178,7 @@ export default {
       });
     },
     newDisk() {
-      this.attachDisk(new Uint8Array(DISK_SIZE_BYTES), 'blank');
+      this.attachDisk(blankDisk(), 'blank');
     },
     downloadDisk() {
       download(this.diskArray, `${this.diskName || 'disk'}.dsk`);
