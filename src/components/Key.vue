@@ -7,17 +7,14 @@
     @pointerleave="pressHandler(false, $event)"
     @pointercancel="pressHandler(false, $event)"
   >
-    <div :style="{ width: 32 * width + 'px', height: '32px' }">
+    <div :style="{ width: keyWidth + 'px', height: '32px' }">
       <slot name="content">
-        <div
-          class="exidy-key-half"
-          style="padding-top: 2px"
-        >
+        <div class="exidy-key-legend">
           <slot name="top">
             {{ top }}
           </slot>
         </div>
-        <div class="exidy-key-half">
+        <div class="exidy-key-legend">
           <slot name="bottom">
             {{ bottom }}
           </slot>
@@ -66,6 +63,10 @@ export default {
     pressed: false,
   }),
   computed: {
+    // Keys sit on a 34px grid with a 3px gap, so wide keys line up with the narrow ones
+    keyWidth() {
+      return 34 * this.width - 3;
+    },
     active() {
       return this.pressed || this.keystate[this.keyId];
     },
@@ -96,7 +97,7 @@ export default {
   border-radius: 10px;
   text-align: center;
   height: fit-content;
-  margin: 1px;
+  margin: 0;
   padding: 0;
   border-width: 0;
   user-select: none;
@@ -113,8 +114,15 @@ export default {
   color: white;
   background-color: #2e7d32;
 }
-.exidy-key-half {
-  padding-top: 1px;
+/* Two lines of legend, each in its own box, so the upper and lower characters never overlap */
+.exidy-key-legend {
+  box-sizing: content-box;
   height: 14px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 14px;
+}
+.exidy-key-legend:first-child {
+  padding-top: 2px;
 }
 </style>

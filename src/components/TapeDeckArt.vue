@@ -35,13 +35,14 @@
         >
           <circle
             r="13"
-            fill="#5e5e5e"
+            fill="#161616"
           />
           <g class="tape-deck-spool">
+            <!-- Dark hub inside a light ring, as on the shelf tapes -->
             <circle
               r="10.6"
-              fill="none"
-              stroke="#afafaf"
+              fill="#161616"
+              stroke="#e6e6e6"
               stroke-width="2.6"
             />
             <rect
@@ -51,7 +52,7 @@
               y="-9.6"
               width="2"
               height="3.6"
-              fill="#afafaf"
+              fill="#e6e6e6"
               :transform="`rotate(${a})`"
             />
           </g>
