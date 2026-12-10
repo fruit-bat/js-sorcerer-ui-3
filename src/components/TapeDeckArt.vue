@@ -28,6 +28,32 @@
       aria-hidden="true"
     >
       <template v-if="loaded">
+        <!-- Wound tape: the cassette window dark, apart from its clear centre -->
+        <path
+          transform="translate(16.64 23.13) scale(0.26458)"
+          fill="#161616"
+          fill-rule="evenodd"
+          :d="WINDOW"
+        />
+        <clipPath :id="clipId">
+          <path
+            transform="translate(16.64 23.13) scale(0.26458)"
+            :d="CENTRE"
+          />
+        </clipPath>
+        <!-- Each tape pack is a circle about its reel, seen through the clear centre -->
+        <g :clip-path="`url(#${clipId})`">
+          <circle
+            v-for="x in [71.49, 149.38]"
+            :key="x"
+            :cx="x"
+            cy="73.79"
+            :r="PACK_RADIUS"
+            fill="#161616"
+            stroke="#555"
+            stroke-width="1"
+          />
+        </g>
         <g
           v-for="x in [71.49, 149.38]"
           :key="x"
@@ -99,6 +125,20 @@
 </template>
 
 <script>
+// The cassette window of casette-deck-loaded.svg (its path rect3659), a frame
+// around a clear centre, in the artwork's inner coordinates
+const WINDOW = 'm 165.3125,135.59375 c -12.24399,0 -22.09375,9.84976 -22.09375,22.09375 v 76.90625 c 0,12.24399 9.84976,22.09375 22.09375,22.09375 h 374.84375 c 12.24399,0 22.09375,-9.84976 22.09375,-22.09375 V 157.6875 c 0,-12.24399 -9.84976,-22.09375 -22.09375,-22.09375 z m 114.875,22.96875 h 146.78125 c 4.40905,0 7.9375,3.5597 7.9375,7.96875 v 71.625 c 0,4.40905 -3.52845,7.9375 -7.9375,7.9375 H 280.1875 c -4.40905,0 -7.96875,-3.52845 -7.96875,-7.9375 v -71.625 c 0,-4.40905 3.5597,-7.96875 7.96875,-7.96875 z';
+
+// The clear centre alone: the inner part of WINDOW
+const CENTRE = 'M 280.1875,158.5625 h 146.78125 c 4.40905,0 7.9375,3.5597 7.9375,7.96875 v 71.625 c 0,4.40905 -3.52845,7.9375 -7.9375,7.9375 H 280.1875 c -4.40905,0 -7.96875,-3.52845 -7.96875,-7.9375 v -71.625 c 0,-4.40905 3.5597,-7.96875 7.96875,-7.96875 z';
+
+// How far the wound tape reaches from each reel's centre, into the clear centre:
+// just past the tape outline drawn in the artwork, so none of it shows
+const PACK_RADIUS = 31.6;
+
+// Each deck needs its own clip path id
+let nextId = 0;
+
 export default {
   props: {
     loaded: {
@@ -114,6 +154,7 @@ export default {
       default: '',
     },
   },
+  setup: () => ({ WINDOW, CENTRE, PACK_RADIUS, clipId: `tape-deck-centre-${nextId++}` }),
 };
 </script>
 
