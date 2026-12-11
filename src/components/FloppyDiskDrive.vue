@@ -1,6 +1,7 @@
 <template>
   <equipment>
     <drop-zone
+      kind="disk"
       @file-for-upload="fileForUpload"
       @url-for-upload="urlForUpload"
     >
@@ -83,6 +84,7 @@ import { markRaw } from 'vue';
 import emulator from '@/assets/emulator';
 import { registerDevice } from '@/assets/devices';
 import { baseName, download, fetchBinary, readFile } from '@/assets/files';
+import { notify } from '@/assets/notify';
 import { blankDisk } from '@/assets/blankDisk';
 import { ExidyArrayDisk, DISK_SIZE_BYTES } from 'js-sorcerer';
 import DropZone from './DropZone.vue';
@@ -108,6 +110,8 @@ export default {
     diskName: '',
     driveActive: false,
     driveWriting: false,
+    // A disk is on its way: the drive is not free for another
+    loading: false,
     // Flickers off and on while the drive is reading
     ledLit: true,
   }),
@@ -123,8 +127,8 @@ export default {
     this.unregister = registerDevice({
       kind: 'disk',
       order: this.unit,
-      isFree: () => this.diskNotPresent && !this.driveActive,
-      loadUrl: url => this.urlForUpload(url),
+      isFree: () => this.diskNotPresent && !this.driveActive && !this.loading,
+      loadUrl: (url, label) => this.urlForUpload(url, label),
     });
     this.withDrive(drive => {
       drive.motorListener = active => {
@@ -163,10 +167,7 @@ export default {
     },
     attachDisk(array, name) {
       if (array.length !== DISK_SIZE_BYTES) {
-        console.warn(`Disk image ${name} is ${array.length} bytes, expected ${DISK_SIZE_BYTES}`);
-        const sized = new Uint8Array(DISK_SIZE_BYTES);
-        sized.set(array.subarray(0, DISK_SIZE_BYTES));
-        array = sized;
+        throw new Error(`${name} is not a disk image: it is ${array.length} bytes, a disk is ${DISK_SIZE_BYTES}`);
       }
       // The emulator, not Vue, owns the disk image: keep it out of the reactivity system
       const raw = markRaw(array);
@@ -191,14 +192,20 @@ export default {
       });
     },
     fileForUpload(file) {
-      readFile(file)
-        .then(array => this.attachDisk(array, baseName(file.name)))
-        .catch(err => console.error(err));
+      this.load(readFile(file), baseName(file.name));
     },
-    urlForUpload(url) {
-      fetchBinary(url)
-        .then(array => this.attachDisk(array, baseName(url)))
-        .catch(err => console.error(err));
+    urlForUpload(url, label) {
+      this.load(fetchBinary(url), label || baseName(url));
+    },
+    load(arrival, name) {
+      this.loading = true;
+      return arrival
+        .then(array => this.attachDisk(array, name))
+        .catch(err => {
+          console.error(err);
+          notify(`Drive ${this.driveLetter}: ${err.message}`);
+        })
+        .finally(() => { this.loading = false; });
     },
   },
 };

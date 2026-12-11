@@ -11,6 +11,7 @@
     </div>
     <img
       src="@/assets/rom-chip.svg"
+      draggable="false"
       height="85"
       :alt="label"
       @click="$emit('click', $event)"

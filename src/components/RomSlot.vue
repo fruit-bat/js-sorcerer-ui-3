@@ -1,6 +1,7 @@
 <template>
   <equipment>
     <drop-zone
+      kind="rom"
       @file-for-upload="fileForUpload"
       @url-for-upload="urlForUpload"
     >
@@ -40,6 +41,7 @@ import { markRaw } from 'vue';
 import emulator from '@/assets/emulator';
 import { registerDevice } from '@/assets/devices';
 import { baseName, download, fetchBinary, readFile } from '@/assets/files';
+import { notify } from '@/assets/notify';
 import Rom from './Rom.vue';
 import DropZone from './DropZone.vue';
 import Equipment from './Equipment.vue';
@@ -57,6 +59,7 @@ export default {
   data: () => ({
     rom: null,
     romLabel: '',
+    loading: false,
   }),
   computed: {
     romNotPresent() {
@@ -67,8 +70,9 @@ export default {
     this.unregister = registerDevice({
       kind: 'rom',
       order: 0,
-      isFree: () => true,
-      loadUrl: url => this.urlForUpload(url),
+      // A new ROM pack replaces the one in the slot
+      isFree: () => !this.loading,
+      loadUrl: (url, label) => this.urlForUpload(url, label),
     });
   },
   beforeUnmount() {
@@ -85,23 +89,29 @@ export default {
     },
     insertRom(array, name) {
       if (array.length !== ROM_PACK_SIZE) {
-        console.error(`ROM pack ${name} is ${array.length} bytes, expected ${ROM_PACK_SIZE}`);
-        return;
+        throw new Error(`${name} is not a ROM pack: it is ${array.length} bytes, a ROM pack is ${ROM_PACK_SIZE}`);
       }
       this.rom = markRaw(array);
       this.romLabel = name;
       // Like a real Sorcerer, press reset for the monitor to start the ROM pack
       emulator.insertRom(array);
+      notify(`ROM pack ${name} inserted: press reset to start it.`);
     },
     fileForUpload(file) {
-      readFile(file)
-        .then(array => this.insertRom(array, baseName(file.name)))
-        .catch(err => console.error(err));
+      this.load(readFile(file), baseName(file.name));
     },
-    urlForUpload(url) {
-      fetchBinary(url)
-        .then(array => this.insertRom(array, baseName(url)))
-        .catch(err => console.error(err));
+    urlForUpload(url, label) {
+      this.load(fetchBinary(url), label || baseName(url));
+    },
+    load(arrival, name) {
+      this.loading = true;
+      return arrival
+        .then(array => this.insertRom(array, name))
+        .catch(err => {
+          console.error(err);
+          notify(`ROM slot: ${err.message}`);
+        })
+        .finally(() => { this.loading = false; });
     },
   },
 };

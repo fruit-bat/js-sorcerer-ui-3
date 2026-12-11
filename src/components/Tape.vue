@@ -11,6 +11,7 @@
     </div>
     <img
       src="@/assets/tape.svg"
+      draggable="false"
       width="130"
       :alt="label"
       @click="$emit('click', $event)"

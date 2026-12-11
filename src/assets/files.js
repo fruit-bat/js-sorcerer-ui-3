@@ -2,6 +2,10 @@
 
 export function fetchBinary(url) {
   return fetch(url).then(response => {
+    // A missing file can come back as a web page rather than an error
+    if ((response.headers.get('content-type') || '').startsWith('text/html')) {
+      throw new Error(`Failed to fetch ${url}: got a web page, not media`);
+    }
     if (!response.ok) {
       throw new Error(`Failed to fetch ${url}: HTTP ${response.status} ${response.statusText}`);
     }
@@ -18,7 +22,8 @@ export function download(data, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = filename;
+  // Media names can hold characters that file names cannot, such as the / in CP/M
+  link.download = filename.replace(/[\\/:*?"<>|]/g, '-');
   document.body.appendChild(link);
   link.click();
   link.remove();

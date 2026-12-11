@@ -16,6 +16,7 @@
     </div>
 
     <drop-zone
+      kind="tape"
       @file-for-upload="fileForUpload"
       @url-for-upload="urlForUpload"
     >
@@ -74,6 +75,7 @@ import { markRaw } from 'vue';
 import emulator from '@/assets/emulator';
 import { registerDevice } from '@/assets/devices';
 import { baseName, download, fetchBinary, readFile } from '@/assets/files';
+import { notify } from '@/assets/notify';
 import { ExidyArrayTape } from 'js-sorcerer';
 import DropZone from './DropZone.vue';
 import TapeDeckArt from './TapeDeckArt.vue';
@@ -100,6 +102,8 @@ export default {
     tapeName: '',
     playing: false,
     recording: false,
+    // A tape is on its way: the deck is not free for another
+    loading: false,
   }),
   computed: {
     tapeNotPresent() {
@@ -110,8 +114,8 @@ export default {
     this.unregister = registerDevice({
       kind: 'tape',
       order: this.unit,
-      isFree: () => this.tapeNotPresent && !this.playing,
-      loadUrl: url => this.urlForUpload(url),
+      isFree: () => this.tapeNotPresent && !this.playing && !this.loading,
+      loadUrl: (url, label) => this.urlForUpload(url, label),
     });
     this.withUnit(tapeUnit => {
       tapeUnit.motorListener = playing => { this.playing = playing; };
@@ -155,14 +159,20 @@ export default {
       });
     },
     fileForUpload(file) {
-      readFile(file)
-        .then(array => this.attachTape(array, baseName(file.name)))
-        .catch(err => console.error(err));
+      this.load(readFile(file), baseName(file.name));
     },
-    urlForUpload(url) {
-      fetchBinary(url)
-        .then(array => this.attachTape(array, baseName(url)))
-        .catch(err => console.error(err));
+    urlForUpload(url, label) {
+      this.load(fetchBinary(url), label || baseName(url));
+    },
+    load(arrival, name) {
+      this.loading = true;
+      return arrival
+        .then(array => this.attachTape(array, name))
+        .catch(err => {
+          console.error(err);
+          notify(`Deck ${this.unit + 1}: ${err.message}`);
+        })
+        .finally(() => { this.loading = false; });
     },
   },
 };

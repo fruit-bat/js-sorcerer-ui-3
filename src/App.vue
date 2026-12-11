@@ -54,11 +54,19 @@
         />
       </v-container>
     </v-main>
+
+    <v-snackbar
+      v-model="notice.show"
+      :timeout="4000"
+    >
+      {{ notice.text }}
+    </v-snackbar>
   </v-app>
 </template>
 
 <script>
 import Sorcerer from './components/Sorcerer.vue';
+import { notice } from './assets/notify';
 
 export default {
   name: 'App',
@@ -71,6 +79,7 @@ export default {
       centronicsPrinter: false,
       memoryViewer: false,
       virtualKeyboard: true,
+      notice,
     };
   },
 };

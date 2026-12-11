@@ -11,6 +11,7 @@
     </div>
     <img
       src="@/assets/floppy-disk.svg"
+      draggable="false"
       width="130"
       :alt="label"
       @click="$emit('click', $event)"

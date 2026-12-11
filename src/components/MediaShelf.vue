@@ -28,7 +28,8 @@
         :href="`tapes/${tape.file}`"
         class="media-link"
         :title="`Insert tape '${tape.label}'`"
-        @click.prevent="insert('tape', `tapes/${tape.file}`)"
+        @click.prevent="insert('tape', `tapes/${tape.file}`, tape.label)"
+        @dragstart="drag($event, 'tape', `tapes/${tape.file}`, tape.label)"
       >
         <tape
           class="pa-1"
@@ -41,7 +42,8 @@
         :href="`disks/${disk.file}`"
         class="media-link"
         :title="`Insert disk '${disk.label}'`"
-        @click.prevent="insert('disk', `disks/${disk.file}`)"
+        @click.prevent="insert('disk', `disks/${disk.file}`, disk.label)"
+        @dragstart="drag($event, 'disk', `disks/${disk.file}`, disk.label)"
       >
         <floppy-disk
           class="pa-1"
@@ -54,7 +56,8 @@
         :href="`rom-packs/${rom}.ROM`"
         class="media-link"
         :title="`Insert ROM pack '${rom}'`"
-        @click.prevent="insert('rom', `rom-packs/${rom}.ROM`)"
+        @click.prevent="insert('rom', `rom-packs/${rom}.ROM`, rom)"
+        @dragstart="drag($event, 'rom', `rom-packs/${rom}.ROM`, rom)"
       >
         <rom
           class="pa-1"
@@ -62,17 +65,13 @@
         />
       </a>
     </div>
-    <v-snackbar
-      v-model="snackbar"
-      :timeout="3000"
-    >
-      {{ message }}
-    </v-snackbar>
   </div>
 </template>
 
 <script>
 import { insertMedia } from '@/assets/devices';
+import { startMediaDrag } from '@/assets/media';
+import { notify } from '@/assets/notify';
 import Tape from './Tape.vue';
 import FloppyDisk from './FloppyDisk.vue';
 import Rom from './Rom.vue';
@@ -80,6 +79,7 @@ import Rom from './Rom.vue';
 const FULL = {
   tape: 'Both tape decks are in use: eject a tape first.',
   disk: 'All disk drives are in use: eject a disk first.',
+  rom: 'The ROM slot is busy loading a ROM pack.',
 };
 
 export default {
@@ -95,8 +95,6 @@ export default {
     },
   },
   data: () => ({
-    snackbar: false,
-    message: '',
     tapes: [
       { file: 'eliza.tape', label: 'eliza' },
       { file: 'kadath.tape', label: 'kadath' },
@@ -118,17 +116,12 @@ export default {
       const widest = Math.max(0, ...[...this.$refs.items.children].map(c => c.offsetWidth));
       return 2 * widest + 24;
     },
-    insert(kind, url) {
-      if (insertMedia(kind, url)) {
-        if (kind === 'rom') this.notify('ROM pack inserted: press reset to start it.');
-      }
-      else {
-        this.notify(FULL[kind]);
-      }
+    insert(kind, url, label) {
+      // The device says when the media is in, or why it is not
+      if (!insertMedia(kind, url, label)) notify(FULL[kind]);
     },
-    notify(message) {
-      this.message = message;
-      this.snackbar = true;
+    drag(event, kind, url, label) {
+      startMediaDrag(event, kind, url, label);
     },
   },
 };
