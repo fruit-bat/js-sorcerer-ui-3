@@ -34,6 +34,14 @@
           />
         </v-list-item>
         <v-divider />
+        <v-list-subheader>Info sheets</v-list-subheader>
+        <v-list-item
+          v-for="sheet in infoSheets"
+          :key="sheet.id"
+          :prepend-icon="sheet.icon"
+          :title="sheet.title"
+          @click="openSheet = sheet; drawer = false"
+        />
       </v-list>
     </v-navigation-drawer>
 
@@ -55,6 +63,11 @@
       </v-container>
     </v-main>
 
+    <info-sheet
+      :sheet="openSheet"
+      @close="openSheet = null"
+    />
+
     <v-snackbar
       v-model="notice.show"
       :timeout="4000"
@@ -66,12 +79,15 @@
 
 <script>
 import Sorcerer from './components/Sorcerer.vue';
+import InfoSheet from './components/InfoSheet.vue';
+import infoSheets from './assets/infoSheets';
 import { notice } from './assets/notify';
 
 export default {
   name: 'App',
   components: {
     Sorcerer,
+    InfoSheet,
   },
   data() {
     return {
@@ -80,6 +96,8 @@ export default {
       memoryViewer: false,
       virtualKeyboard: true,
       notice,
+      infoSheets,
+      openSheet: null,
     };
   },
 };
